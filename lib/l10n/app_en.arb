@@ -186,7 +186,7 @@
   },
 
   "awayChipLabel": "AWAY",
-  "@awayChipLabel": { "description": "Text inside the AWAY chip when the device is in away/eco mode." },
+  "@awayChipLabel": { "description": "Text inside the AWAY (eco mode) toggle chip on Home. Shown in both states: dim when off, green when on." },
 
   "awaySemanticOn": "Away mode on, tap to disable. Long press to edit eco temperatures.",
   "awaySemanticOff": "Away mode off, tap to enable. Long press to edit eco temperatures.",

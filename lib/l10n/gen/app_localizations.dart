@@ -351,7 +351,7 @@ abstract class AppLocalizations {
   /// **'{hours} HOURS'**
   String fanDurationHours(int hours);
 
-  /// Text inside the AWAY chip when the device is in away/eco mode.
+  /// Text inside the AWAY (eco mode) toggle chip on Home. Shown in both states: dim when off, green when on.
   ///
   /// In en, this message translates to:
   /// **'AWAY'**

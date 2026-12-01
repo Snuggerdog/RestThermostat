@@ -22,8 +22,9 @@ enum _AwayAction { away, ecoTemps }
 
 /// Tappable "AWAY" chip per `docs/DESIGN.md` §9.4.
 ///
-/// Renders nothing when the device is not currently away (`isAway = false`).
-/// When away, renders a small text-only chip in Ember-green; the chip is
+/// Always visible so it doubles as the eco-mode on/off switch. When not away
+/// (`isAway = false`) it renders as a subtle outlined pill with a dim label;
+/// when away, the border, tint and label switch to Ember-green. The chip is
 /// padded out to a 48dp touch target via [Material] + [InkWell].
 ///
 /// Tap toggles away: light haptic, optimistic state flip, POST `set_away`,
@@ -191,11 +192,18 @@ class _InteractiveAwayChipState extends ConsumerState<InteractiveAwayChip> {
 
   @override
   Widget build(BuildContext context) {
-    // The chip is invisible when inactive (per §9.4 spec: "Inactive: chip not
-    // shown") but the hit target stays at 48dp so a long-press in the area
-    // can still toggle away on. This matches §10.5 (text-only, no icon).
+    // The chip is always visible so eco mode can be switched on as well as
+    // off — §9.4's "subtle outline" option. Inactive mirrors an inactive mode
+    // pill (faint border, dim label); active is Ember-green border + tint.
+    // Text-only, no icon, per §10.5.
     final away = _displayedAway;
     final l = AppLocalizations.of(context);
+    final borderColor = away
+        ? EmberColors.eco
+        : EmberColors.textPrimary.withValues(alpha: 0.10);
+    final fillColor = away
+        ? EmberColors.eco.withValues(alpha: 0.16)
+        : EmberColors.textPrimary.withValues(alpha: 0.02);
     return Semantics(
       // A toggle role (`toggled: ...`) is the cleanest screen-reader mapping
       // for a binary state with a tap action and a long-press for the eco
@@ -205,6 +213,10 @@ class _InteractiveAwayChipState extends ConsumerState<InteractiveAwayChip> {
       label: away ? l.awaySemanticOn : l.awaySemanticOff,
       toggled: away,
       button: true,
+      // ExcludeSemantics below drops the InkWell's own actions, so re-expose
+      // them here or assistive tech has nothing to invoke.
+      onTap: _onTap,
+      onLongPress: _onLongPress,
       child: ExcludeSemantics(
         child: SizedBox(
           height: 48,
@@ -214,16 +226,28 @@ class _InteractiveAwayChipState extends ConsumerState<InteractiveAwayChip> {
               onTap: _onTap,
               onLongPress: _onLongPress,
               borderRadius: BorderRadius.circular(100),
+              // Outer padding keeps the visual pill compact while the InkWell
+              // still fills the 48dp touch target (§14.2).
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: away
-                    ? Text(
-                        l.awayChipLabel,
-                        style: EmberTypography.labelSmall(
-                          color: EmberColors.eco,
-                        ),
-                      )
-                    : const SizedBox(width: 32),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: AnimatedContainer(
+                  key: const ValueKey('awayChipPill'),
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOutCubic,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: fillColor,
+                    borderRadius: BorderRadius.circular(100),
+                    border: Border.all(color: borderColor, width: 1),
+                  ),
+                  child: Text(
+                    l.awayChipLabel,
+                    style: EmberTypography.labelSmall(
+                      color: away ? EmberColors.eco : EmberColors.textTertiary,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

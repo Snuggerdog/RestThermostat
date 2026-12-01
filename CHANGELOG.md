@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The Home screen's AWAY chip is now always visible, so eco mode can be
+  switched on as well as off: a subtle outline when inactive, Ember-green when
+  active. Previously the chip was hidden while eco was off, leaving no visible
+  way to enable it. Long-press still edits eco temperatures.
+
 ## [1.3.0] - 2026-07-20
 
 ### Added

@@ -14,6 +14,7 @@ import 'package:rest_thermostat/state/connection_status.dart';
 import 'package:rest_thermostat/state/device_state_source.dart';
 import 'package:rest_thermostat/state/devices_snapshot.dart';
 import 'package:rest_thermostat/state/providers.dart';
+import 'package:rest_thermostat/theme/colors.dart';
 import 'package:rest_thermostat/widgets/interactive_away_chip.dart';
 
 Device _device({
@@ -34,6 +35,10 @@ Device _device({
   }
   return Device.fromJson(entry);
 }
+
+/// The chip is always rendered; its on/off state shows in the label colour.
+Color? _labelColor(WidgetTester tester) =>
+    tester.widget<Text>(find.text('AWAY')).style?.color;
 
 class _StubSource implements DeviceStateSource {
   final _controller = StreamController<DevicesSnapshot>.broadcast();
@@ -116,16 +121,37 @@ void _wireMock({
 
 void main() {
   group('InteractiveAwayChip — rendering', () {
-    testWidgets('hidden text when not away (eco_mode=schedule)', (
+    testWidgets('visible but dim when not away (eco_mode=schedule)', (
       tester,
     ) async {
       await _pumpHost(tester, device: _device(ecoMode: 'schedule'));
-      expect(find.text('AWAY'), findsNothing);
+      // Must stay visible so the user can switch eco mode on.
+      expect(find.text('AWAY'), findsOneWidget);
+      expect(_labelColor(tester), EmberColors.textTertiary);
     });
 
-    testWidgets('shows AWAY when eco_mode=manual-eco', (tester) async {
+    testWidgets('Ember-green when eco_mode=manual-eco', (tester) async {
       await _pumpHost(tester, device: _device(ecoMode: 'manual-eco'));
       expect(find.text('AWAY'), findsOneWidget);
+      expect(_labelColor(tester), EmberColors.eco);
+    });
+
+    testWidgets('semantics expose toggled state', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pumpHost(tester, device: _device(ecoMode: 'schedule'));
+      expect(
+        tester.getSemantics(find.byType(InteractiveAwayChip)),
+        matchesSemantics(
+          label:
+              'Away mode off, tap to enable. Long press to edit eco temperatures.',
+          isButton: true,
+          hasToggledState: true,
+          isToggled: false,
+          hasTapAction: true,
+          hasLongPressAction: true,
+        ),
+      );
+      handle.dispose();
     });
   });
 
@@ -147,8 +173,8 @@ void main() {
 
       expect(captured, [true]);
       expect(result.source.refreshCount, 1);
-      // Optimistic state should show the AWAY chip immediately.
-      expect(find.text('AWAY'), findsOneWidget);
+      // Optimistic state should flip the chip to active immediately.
+      expect(_labelColor(tester), EmberColors.eco);
     });
 
     testWidgets('tap from active → POST set_away false + refresh', (
@@ -168,7 +194,7 @@ void main() {
 
       expect(captured, [false]);
       expect(result.source.refreshCount, 1);
-      expect(find.text('AWAY'), findsNothing);
+      expect(_labelColor(tester), EmberColors.textTertiary);
     });
   });
 
@@ -287,8 +313,8 @@ void main() {
 
       expect(find.text("Couldn't toggle away"), findsOneWidget);
       expect(result.source.refreshCount, 0);
-      // Optimistic AWAY reverted → no chip visible.
-      expect(find.text('AWAY'), findsNothing);
+      // Optimistic AWAY reverted → chip back to inactive.
+      expect(_labelColor(tester), EmberColors.textTertiary);
     });
   });
 

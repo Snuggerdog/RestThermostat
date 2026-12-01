@@ -381,8 +381,9 @@ NLE's fan has no "off" state. Setting fan to `"auto"` is the closest equivalent 
 
 Surfaced as an `AWAY` text chip in the home-screen header, below the device name.
 
-- Inactive: chip not shown (or subtle outline).
-- Active: chip in Ember-green accent.
+- Inactive: subtle outline — styled like an inactive mode pill (1dp `rgba(255,255,255,0.1)` border, 2% white fill, dim label). The chip is always visible because it is the only way to switch eco mode **on**; an earlier hidden-when-inactive rendering left that path undiscoverable.
+- Active: chip in Ember-green accent (green border, ~16% green fill, green label). The swap animates with the standard 300ms `easeInOutCubic`.
+- Wire note: `set_away true` puts the device into eco; the state is read back from `eco_mode == "manual-eco"`, not the `away` field (see `Device.isAway`).
 - Tap → `POST /command set_away` with the opposite boolean.
 - Long-press → bottom sheet for `set_eco_temperatures` (high/low).
 
@@ -452,7 +453,7 @@ Abstract geometric mark: two or three concentric arc segments forming a partial 
 
 ### 10.5 Away affordance — `AWAY` text chip
 
-No icon. Pure typography. Sits below the device name in the header. Active = Ember-green tint.
+No icon. Pure typography. Sits below the device name in the header. Always shown: inactive = subtle outline, active = Ember-green tint (§9.4).
 
 ### 10.6 Mode pills
 
